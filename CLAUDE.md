@@ -68,11 +68,11 @@ These are written separately in `SDFPD.py` and `skill/build_model.py`. Change bo
 
 ## Things that catch you out
 
-- **Scraper folder:** `main.py` reads and writes `ISB_areas.csv` and `done_areas.txt` in the *current* folder. Run it from `Data/raw/` to resume. The README's command, run from the root, starts again from zero.
-- **Scraper runs on import** and requests 500+ areas. It does not check the HTTP status, although the README says it does: a blocked page looks like an empty area and is marked as done.
+- **Scraper folder:** `main.py` reads and writes `ISB_areas.csv` and `done_areas.txt` in the *current* folder. Run it from `Data/raw/` to resume. Run from the root, it starts again from zero. All 501 areas are already marked as done.
+- **Scraper runs on import** and requests 500+ areas. Any status other than 200, 400, 404 or 410 stops the whole run without marking the area as done. A captcha page served with status 200 is not detected: it looks like an empty area and is marked as done.
 - **`SDFPD.py` is a cell-by-cell notebook script** (`# %%`). Run in full, it opens many plots and overwrites the cleaned CSV and `models/model.joblib`.
 - **Hard-coded rows:** the `bad = [...]` list in `SDFPD.py` holds row numbers of the current raw CSV. Review it after any new scrape.
-- **UTF-16 files:** `requirements.txt` and `.gitignore` are UTF-16. Git cannot read `.gitignore` in that encoding, so don't rely on its rules.
+- **UTF-16 file:** `requirements.txt` is UTF-16. pip reads it, but many text tools don't.
 
 ## Data limits
 

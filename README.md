@@ -755,8 +755,11 @@ pip install requests beautifulsoup4   # only needed for scraping
 
 **2. Scrape** (slow on purpose, there are 500+ areas; test on 3 areas first)
 ```bash
-python Data/raw/main.py
+cd Data/raw
+python main.py
+cd ../..
 ```
+Run it from `Data/raw/`: it uses `done_areas.txt` in the current folder to skip finished areas. All 501 are already in that file, so to scrape again from the start, first move `done_areas.txt` and `ISB_areas.csv` somewhere else.
 
 **3. Clean + explore**
 Run `SDFPD.py` (cell by cell in Zed/VS Code, or as a normal script). The cleaned data is saved to `Data/processed/ISB_clean.csv`, and the EDA plots appear while the cells run.
@@ -773,9 +776,9 @@ streamlit run app.py
 ## 16. Ethics and Responsible Scraping
 
 - I checked `robots.txt`. The `/Houses_Property/` listing pages are **not** in its disallow list, but the file does disallow many other paths, and the website's **Terms of Service** may apply separately. This project is for **learning and portfolio use only**.
-- A delay (`time.sleep`) is added between requests, and the scraper stops if the status code is not 200.
+- A delay (`time.sleep`) is added between requests, and the scraper stops if the site refuses a request (any error status except 400, 404 and 410, which only mean a bad link or missing page).
 - Only **public listing details** are collected (price, location, size, beds, baths). **No phone numbers, names or seller information** are scraped or stored.
-- If the site blocks the scraper or asks for a captcha, the scraper stops. It must not be bypassed.
+- If the site blocks the scraper or asks for a captcha, stop and do not bypass it. The scraper only notices blocks that come with an error status code, so check the output if many areas show 0 houses.
 - Raw scraped data should not be redistributed as a product.
 
 ---

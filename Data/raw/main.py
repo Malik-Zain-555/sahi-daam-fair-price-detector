@@ -6,13 +6,14 @@ import pandas as pd
 import time
 import os
 from concurrent.futures import ThreadPoolExecutor
-from threading import Lock
+from threading import Event, Lock
 
 headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 OUT_FILE = "ISB_areas.csv"
 DONE_FILE = "done_areas.txt"
 lock = Lock()
+blocked = Event()  # set once the site refuses a request, so every area stops
 
 
 # %% 1: Helper - Fetch Page With Retries
@@ -31,18 +32,27 @@ def get_page(session, link, retries=5):
 # %% 2: Scrape One Area (All Pages) & Save To CSV
 
 def area_scrapper(name):
+    if blocked.is_set():
+        return
+
     rows = []
     page_no = 1
     session = re.Session()
     session.headers.update(headers)
 
-    while True:
+    while not blocked.is_set():
         link = f"https://www.zameen.com/Houses_Property/Islamabad_{name}-{page_no}.html"
         html = get_page(session, link)
 
         if html is None:
             print(f"{name}: failed after retries, skipping (will retry on next run)")
             return  # not marked as done, so the next run picks it up again
+
+        # 400, 404 and 410 mean a bad link or missing page, handled as an empty page below
+        if html.status_code not in (200, 400, 404, 410):
+            blocked.set()
+            print(f"{name}: status {html.status_code}, stopping the scraper")
+            return
 
         soup = bs(html.text, "html.parser")
 
@@ -81,6 +91,8 @@ def area_scrapper(name):
 
         page_no += 1
         time.sleep(0.5)
+    else:
+        return  # stopped part way: save nothing, so the next run does this area again
 
     # save this area right away
     with lock:
@@ -100,6 +112,8 @@ area_links = []
 
 link_ISB = "https://www.zameen.com/all_locations/Islamabad-3-1-9.html"
 html_ISB = re.get(link_ISB, headers=headers, timeout=20)
+if html_ISB.status_code != 200:
+    raise SystemExit(f"Status {html_ISB.status_code} on the area list, stopping")
 soup_ISB = bs(html_ISB.text, "html.parser")
 links = soup_ISB.select("div.layout-grid_layoutGrid__htd53 a")[:501]
 for link in links:
@@ -125,4 +139,7 @@ print(f"{len(done)} already done, {len(todo)} to go")
 with ThreadPoolExecutor(max_workers=5) as executor:
     list(executor.map(area_scrapper, todo))
 
-print("All finished!")
+if blocked.is_set():
+    print("Stopped: the site refused a request. Do not bypass it. Run again later to resume.")
+else:
+    print("All finished!")

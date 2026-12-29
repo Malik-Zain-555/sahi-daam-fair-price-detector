@@ -274,7 +274,7 @@ Being honest about these helps anyone using the data.
 
 2. **Duplicate listings.** Areas overlap. A parent area such as `DHA_Defence_Phase_2` already includes its sectors, so the same house can appear 2 to 3 times in the CSV. Remove duplicates before training a model. Scraping each listing's own link and removing duplicates by that link is the most reliable method.
 
-3. **No status-code check.** If zameen.com blocks you (HTTP 403 or 429), the page has no house cards, and that area would be saved as 0 houses and marked done.
+3. **Only blocks with an error status are noticed.** If zameen.com refuses a request (for example HTTP 403 or 429), the scraper stops and the area is not marked done. A captcha page sent with status 200 is not noticed: that area is saved as 0 houses and marked done.
 
 4. **No area column in the CSV.** You cannot tell which scraped area a row came from. Adding `"source_area": name` inside `rows.append({...})` fixes this.
 
