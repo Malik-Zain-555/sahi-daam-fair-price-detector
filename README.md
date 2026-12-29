@@ -2,7 +2,7 @@
 
 > **"Sahi Daam"** (Urdu/Hindi for *the right price*): a machine learning project that learns what houses in Islamabad should cost, so a buyer can tell if a listing is **fairly priced, overpriced or a good deal**.
 
-**Status:** Phase 1 Data Collection ✅ · Phase 2 Data Cleaning ✅ · Phase 3 EDA ✅ · Phase 4 Feature Engineering ⏳ next
+**Status:** Phase 1 Data Collection ✅ · Phase 2 Data Cleaning ✅ · Phase 3 EDA ✅ · Phase 4 Feature Engineering ✅ · Phase 5 Modelling ✅ · Phase 6 Fair Price Detector ✅ · Phase 7 App ✅ (deployment ⏳ next)
 
 ---
 
@@ -24,6 +24,7 @@
 14. [Next Steps and Roadmap](#14-next-steps-and-roadmap)
 15. [How to Run](#15-how-to-run)
 16. [Ethics and Responsible Scraping](#16-ethics-and-responsible-scraping)
+17. [Use It as an AI Agent Skill](#17-use-it-as-an-ai-agent-skill)
 
 ---
 
@@ -59,6 +60,10 @@ Property prices in Pakistan are hard to judge. The same 1 Kanal house can be lis
 | 3 | Cleaned the data: nulls, units, duplicates, outliers | **~8,400** clean listings |
 | 4 | Saved the processed dataset | `Data/processed/ISB_clean.csv` |
 | 5 | Exploratory Data Analysis (histograms, scatter, heatmap, bar plots) | Findings in [Section 11](#11-eda-findings-in-one-place) |
+| 6 | Grouped locations and added a location type (Sector / Society / Others) | 58 location groups |
+| 7 | Trained Linear Regression and Random Forest on log price | Random Forest saved in `models/model.joblib`, about 16% average error (MAPE) on the test split |
+| 8 | Built a Streamlit app that checks an asking price | `app.py` |
+| 9 | Packaged the price check as an offline AI agent skill | `skill/`, see [Section 17](#17-use-it-as-an-ai-agent-skill) |
 
 ---
 
@@ -72,6 +77,8 @@ Property prices in Pakistan are hard to judge. The same 1 Kanal house can be lis
 | `pandas` | Tables (DataFrames), cleaning, grouping, saving CSV |
 | `numpy` | Log transform of price |
 | `matplotlib` + `seaborn` | Visualisation (EDA) |
+| `scikit-learn` + `joblib` | Training the price model and saving it |
+| `streamlit` | Web app |
 | `re` (regex) | Pulling numbers and units out of text like `"1.5 Crore"` |
 | Zed editor | Coding (with `# %%` cell markers, which work like notebook cells) |
 | Git / GitHub | Version control |
@@ -96,7 +103,17 @@ sahi-daam-fair-price-detector/
 │
 ├── Scrapping Learning/       # Practice files while learning scraping
 │
-├── SDFPD.py                  # Cleaning + EDA script (cell-based, # %%)
+├── models/
+│   └── model.joblib          # Trained Random Forest + location map
+│
+├── skill/
+│   ├── islamabad-fair-price/ # The agent skill (SKILL.md, scripts, model.json)
+│   ├── build_model.py        # Trains and exports the skill's model
+│   └── test_check_price.py   # Tests for the skill
+│
+├── app.py                    # Streamlit app
+├── SDFPD.py                  # Cleaning, EDA and model training (cell-based, # %%)
+├── requirements.txt
 └── README.md
 ```
 
@@ -692,30 +709,30 @@ Being honest about what this data cannot do:
 - [x] Correlation heatmap
 - [x] Median price per Marla by location
 
-### Phase 4: Feature Engineering ⏳ (next)
-- [ ] **Clean location names**: merge `D-12/1`, `D-12/3`, `D-12, Islamabad` into one `D-12`, `G-9/4` into `G-9`, etc.
-- [ ] Create a **`location_type` feature**: sector (F, G, D, I, E...) vs housing society (DHA, Bahria, B-17...), since EDA showed they are two different markets
-- [ ] Group rare locations into an `Other` category
-- [ ] Encode locations (one-hot, or target encoding done carefully)
-- [ ] Handle missing beds/baths properly (median/mode, or `0` for plots)
+### Phase 4: Feature Engineering ✅
+- [x] **Clean location names**: merge `D-12/1`, `D-12/3`, `D-12, Islamabad` into one `D-12`, `G-9/4` into `G-9`, etc.
+- [x] Create a **`location_type` feature**: sector (F, G, D, I, E...) vs housing society (DHA, Bahria, B-17...), since EDA showed they are two different markets
+- [x] Group rare locations into an `Other` category
+- [x] Encode locations (one-hot, or target encoding done carefully)
+- [x] Handle missing beds/baths properly (median/mode, or `0` for plots)
 - [ ] Review the odd 1-bed listings and the extreme areas (140, 280, 400 Marla)
-- [ ] Apply the log transform to price
+- [x] Apply the log transform to price
 
 ### Phase 5: Modelling
 - [ ] Train/test split **before** any imputation or encoding (to avoid leakage)
-- [ ] Baseline: Linear Regression
-- [ ] Better models: Random Forest, Gradient Boosting / XGBoost
+- [x] Baseline: Linear Regression
+- [x] Better models: Random Forest, Gradient Boosting / XGBoost
 - [ ] Cross-validation and hyperparameter tuning
 - [ ] Metrics: MAE, RMSE, R², and MAPE (percentage error is easiest to explain)
-- [ ] Compare models and pick one
+- [x] Compare models and pick one
 
 ### Phase 6: The "Fair Price Detector"
-- [ ] Predicted price vs asking price → difference in %
-- [ ] Label: **Underpriced / Fair / Overpriced** using a threshold (e.g. ±10 to 15%)
-- [ ] Function: `check_price(location, area, beds, baths, asking_price)`
+- [x] Predicted price vs asking price → difference in %
+- [x] Label: **Underpriced / Fair / Overpriced** using a threshold (e.g. ±10 to 15%)
+- [x] Function: `check_price(location, area, beds, baths, asking_price)`
 
 ### Phase 7: App and Deployment
-- [ ] Simple web app (for example Streamlit) where a user enters details and sees a verdict
+- [x] Simple web app (for example Streamlit) where a user enters details and sees a verdict
 - [ ] Deploy it and add screenshots to this README
 
 ### Phase 8: Improvements
@@ -732,7 +749,8 @@ Being honest about what this data cannot do:
 ```bash
 git clone https://github.com/Malik-Zain-555/sahi-daam-fair-price-detector.git
 cd sahi-daam-fair-price-detector
-pip install requests beautifulsoup4 pandas numpy matplotlib seaborn
+pip install -r requirements.txt
+pip install requests beautifulsoup4   # only needed for scraping
 ```
 
 **2. Scrape** (slow on purpose, there are 500+ areas; test on 3 areas first)
@@ -742,6 +760,11 @@ python Data/raw/main.py
 
 **3. Clean + explore**
 Run `SDFPD.py` (cell by cell in Zed/VS Code, or as a normal script). The cleaned data is saved to `Data/processed/ISB_clean.csv`, and the EDA plots appear while the cells run.
+
+**4. Run the app**
+```bash
+streamlit run app.py
+```
 
 > 💡 When testing, loop over `areas_df.head(3)` instead of all 501 areas, to avoid sending thousands of requests by mistake.
 
@@ -754,6 +777,35 @@ Run `SDFPD.py` (cell by cell in Zed/VS Code, or as a normal script). The cleaned
 - Only **public listing details** are collected (price, location, size, beds, baths). **No phone numbers, names or seller information** are scraped or stored.
 - If the site blocks the scraper or asks for a captcha, the scraper stops. It must not be bypassed.
 - Raw scraped data should not be redistributed as a product.
+
+---
+
+## 17. Use It as an AI Agent Skill
+
+`skill/islamabad-fair-price/` lets AI agents that support `SKILL.md` skills check a house price. It runs offline with plain Python 3.9+ and needs no installs or API keys.
+
+**Install for Claude Code:** copy the folder into your skills folder.
+```bash
+mkdir -p ~/.claude/skills && cp -r skill/islamabad-fair-price ~/.claude/skills/
+```
+Then ask something like *"F-7, 1 Kanal, 5 beds, 6 baths, asking 36 Crore. Is this fair?"*
+
+**Or run the script directly:**
+```bash
+python skill/islamabad-fair-price/scripts/check_price.py --location "F-7/2" --area "1 kanal" --beds 5 --baths 6 --price "36 crore"
+```
+
+It answers **Overpriced / Fair / Underpriced / Suspicious** with a typical price range, and can check many listings from a CSV with `--csv`.
+
+- **Model:** gradient boosting, exported as a small JSON file (0.14 MB).
+- **Error:** 17.3% on average and 11.7% median, from 5-fold cross-validation with repeated listings removed. This is a stricter test than the one behind the app's 16%, so the two numbers are not directly comparable.
+- **Data:** the scraped listings are not part of the skill, only the model and per-area summary figures.
+
+**Rebuild the model and run the tests:**
+```bash
+python skill/build_model.py
+python -m unittest skill/test_check_price.py
+```
 
 ---
 
