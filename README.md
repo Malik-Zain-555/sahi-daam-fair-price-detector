@@ -797,6 +797,11 @@ python skill/islamabad-fair-price/scripts/check_price.py --location "F-7/2" --ar
 
 It answers **Overpriced / Fair / Underpriced / Suspicious** with a typical price range, and can check many listings from a CSV with `--csv`.
 
+**Get it on Agensi**
+
+- **[Islamabad Fair Price](https://www.agensi.io/skills/islamabad-fair-price)** (free): this skill, ready to connect to your AI agent.
+- **[CompHawk: Property Deal Finder](https://www.agensi.io/skills/comphawk-property-deal-finder)** (paid): works for any city. Give it your own CSV of listings and it flags possible deals, overpriced homes and prices that look like mistakes.
+
 - **Model:** gradient boosting, exported as a small JSON file (0.14 MB).
 - **Error:** 17.3% on average and 11.7% median, from 5-fold cross-validation with repeated listings removed. This is a stricter test than the one behind the app's 16%, so the two numbers are not directly comparable.
 - **Data:** the scraped listings are not part of the skill, only the model and per-area summary figures.
